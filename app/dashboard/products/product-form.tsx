@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { CARD, Choice, FormSection } from "../ui";
 import { MediaUploader } from "./media-uploader";
 
+/** `slug`, `tag`, `specs` and `sortOrder` have no field on the form: they are kept as they are, or start with a default. */
 type Draft = {
   name: string;
   slug: string;
@@ -78,7 +79,6 @@ const num = (s: string) => (s.trim() === "" ? NaN : Number(s.replace(/[,\s]/g, "
 export function ProductForm({ product, uploadsReady }: { product?: Product; uploadsReady: boolean }) {
   const router = useRouter();
   const [d, setD] = useState<Draft>(() => toDraft(product));
-  const [slugTouched, setSlugTouched] = useState(Boolean(product));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
   const [uploading, setUploading] = useState(false);
@@ -130,14 +130,15 @@ export function ProductForm({ product, uploadsReady }: { product?: Product; uplo
 
       <FormSection title="Basics">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Name" id="name" error={err("name")} className="sm:col-span-2">
+          <Field label="Name" id="name" error={err("name") ?? (err("slug") && "Use some letters or numbers in the name")} className="sm:col-span-2">
             <Input
               id="name"
               value={d.name}
-              aria-invalid={Boolean(err("name"))}
+              aria-invalid={Boolean(err("name") ?? err("slug"))}
               onChange={(e) => {
                 set("name", e.target.value);
-                if (!slugTouched) set("slug", slugify(e.target.value));
+                // Set once: renaming a product later must not break links already shared.
+                if (!product) set("slug", slugify(e.target.value));
               }}
               placeholder="iPhone 13"
             />
@@ -241,41 +242,13 @@ export function ProductForm({ product, uploadsReady }: { product?: Product; uplo
       </FormSection>
 
       <FormSection title="On the site">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Sales line" id="blurb" className="sm:col-span-2" hint="One or two short sentences. What makes this one worth buying?">
-            <Textarea id="blurb" value={d.blurb} onChange={(e) => set("blurb", e.target.value)} rows={3} maxLength={400} />
-          </Field>
-          <Field label="Key specs (optional)" id="specs" hint="Shown on the card, e.g. M3 chip · 18 hr battery">
-            <Input id="specs" value={d.specs} onChange={(e) => set("specs", e.target.value)} maxLength={80} />
-          </Field>
-          <Field label="Sticker (optional)" id="tag" hint="Short, e.g. New in, Best value">
-            <Input id="tag" value={d.tag} onChange={(e) => set("tag", e.target.value)} maxLength={24} />
-          </Field>
-        </div>
+        <Field label="Sales line" id="blurb" hint="One or two short sentences. What makes this one worth buying?">
+          <Textarea id="blurb" value={d.blurb} onChange={(e) => set("blurb", e.target.value)} rows={3} maxLength={400} />
+        </Field>
         <div className="mt-6 space-y-4">
           <Toggle id="published" label="Visible in the shop" hint="Turn off to hide it without deleting." checked={d.published} onChange={(v) => set("published", v)} />
           <Toggle id="featured" label="Feature on the home page" checked={d.featured} onChange={(v) => set("featured", v)} />
         </div>
-        {/* Rarely needed. Opens by itself if the address has a problem. */}
-        <details open={err("slug") || err("sortOrder") ? true : undefined} className="mt-6">
-          <summary className="flex h-11 cursor-pointer items-center text-sm text-muted-foreground underline-offset-4 hover:underline">More options</summary>
-          <div className="grid gap-4 pt-2 sm:grid-cols-2">
-            <Field label="Web address" id="slug" error={err("slug")} hint={`/p/${d.slug || "…"}`}>
-              <Input
-                id="slug"
-                value={d.slug}
-                aria-invalid={Boolean(err("slug"))}
-                onChange={(e) => {
-                  setSlugTouched(true);
-                  set("slug", slugify(e.target.value));
-                }}
-              />
-            </Field>
-            <Field label="Order" id="sortOrder" error={err("sortOrder")} hint="Lower numbers show first.">
-              <Input id="sortOrder" inputMode="numeric" value={d.sortOrder} aria-invalid={Boolean(err("sortOrder"))} onChange={(e) => set("sortOrder", e.target.value)} />
-            </Field>
-          </div>
-        </details>
       </FormSection>
 
       {/* Ends the form, in the page like everything else. Deleting comes after it, out of the way. */}

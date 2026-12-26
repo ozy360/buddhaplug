@@ -37,6 +37,12 @@ export async function saveProduct(id: string | null, values: unknown): Promise<A
   await connectDb();
   const data = parsed.data;
 
+  // Two products with the same name: the second gets -2 on its web address, and so on.
+  if (!id) {
+    const base = data.slug.slice(0, 95);
+    for (let n = 2; await ProductModel.exists({ slug: data.slug }); n++) data.slug = `${base}-${n}`;
+  }
+
   const clash = await ProductModel.findOne({ slug: data.slug, ...(id ? { _id: { $ne: id } } : {}) }).lean();
   if (clash) return { ok: false, error: "That web address is taken.", fieldErrors: { slug: "Another product already uses this." } };
 
