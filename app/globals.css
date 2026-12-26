@@ -1,26 +1,218 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
+/*
+  Buddha Plug design tokens.
+  Black on a white page, with light grey (--muted) for product tiles, cards and form boxes and a
+  darker step (--accent) for tags and hovers. The dashboard flips it: white cards on grey. Red appears only on errors and delete buttons.
+  One font, Inter Tight, a sans-serif with the ₦ sign, kept small: normal text is 14px (form boxes 16px on phones, or iPhones zoom in). The logo is a picture and keeps its own lettering.
+  Sizes come from Tailwind's own steps only (text-xs to text-6xl, spacing 1 to 24): no one-off values.
+  Weight and grey show what matters first: price and answers strong, names plain, labels quiet.
+  Text colours are checked for WCAG AA contrast on their backgrounds.
+*/
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-body);
+  --font-weight-normal: 400;
+  --font-weight-medium: 600;
+  --font-weight-title: 400; /* headings: light, not heavy */
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-status-on: var(--status-on);
+  --color-status-off: var(--status-off);
+  --color-status-paused: var(--status-paused);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* Height, not decoration: sm rests on the page, md floats on a photo or opens over it, xl stands clear.
+     Each has a soft wide part and a tight one, lit from above and kept faint. */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 8px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.16);
+  --shadow-lg: 0 12px 24px rgb(0 0 0 / 0.14), 0 3px 6px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 24px 48px rgb(0 0 0 / 0.28), 0 6px 12px rgb(0 0 0 / 0.16);
+  --radius-sm: calc(var(--radius) * 0.35);
+  --radius-md: calc(var(--radius) * 0.65);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 2.5);
+  --radius-4xl: calc(var(--radius) * 3);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --background: #ffffff;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --primary: #111111;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f4;
+  --secondary-foreground: #111111;
+  /* Product tiles, cards, form boxes. */
+  --muted: #f4f4f4;
+  --muted-foreground: #5e5e5e;
+  --accent: #e8e8e8;
+  --accent-foreground: #111111;
+  --brand: #111111; /* labels that need noticing: low stock, sold out */
+  --brand-foreground: #ffffff;
+  --destructive: #c4231a;
+  /* Status dots only (components/status-dot.tsx). */
+  --status-on: #16a34a;
+  --status-off: #dc2626;
+  --status-paused: #d97706;
+  --border: #e2e2e2;
+  --input: #878787;
+  --ring: #111111;
+  /* Keeps a pale photo from melting into the page. */
+  --shadow-edge: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  --radius: 0.375rem;
+  /* Room kept above page content for the header (64px bar + 12px). */
+  --header-space: 4.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--header-space);
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-weight: 400;
+    letter-spacing: 0.005em;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+    font-weight: 400;
+    letter-spacing: -0.01em; /* the font is already tight */
+  }
+  h1, h2 {
+    line-height: 1.15;
+  }
+  h1 {
+    line-height: 1.05;
+  }
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.01em; /* the font is already tight */
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  /* Swaps the colours for everything inside a black block, such as the footer. */
+  .on-dark {
+    --background: #000000;
+    --foreground: #ffffff;
+    --primary: #ffffff;
+    --primary-foreground: #111111;
+    --muted-foreground: #a6a6a6;
+    --border: rgb(255 255 255 / 0.2);
+    --ring: #ffffff;
+    background: var(--background);
+    color: var(--foreground);
+  }
+  /* The top bar while it lies over the photo on the home page (or the black 404): no background,
+     everything in white. The header sets data-top until the page is scrolled.
+     Next keeps the page you just left in the document with an inline display:none; the :not() skips it,
+     or the bar would stay white on white on the next page. */
+  body:has([data-under-bar]:not([style*="display: none"], [style*="display: none"] *)) .top-bar[data-top] {
+    --foreground: #ffffff;
+    --primary: #ffffff;
+    --primary-foreground: #111111;
+    --muted: rgb(255 255 255 / 0.15);
+    --ring: #ffffff;
+    background: transparent;
+    border-color: transparent;
+    color: #ffffff;
+  }
+  body:has([data-under-bar]:not([style*="display: none"], [style*="display: none"] *)) .top-bar[data-top] img {
+    filter: invert(1);
+  }
+  /* Dot-matrix grid, used on empty media tiles and dark bands. */
+  .dot-grid {
+    background-image: radial-gradient(currentColor 1px, transparent 1.2px);
+    background-size: 12px 12px;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Scroll reveal (see components/shop/reveal.tsx). Hidden only when scripts run
+   and motion is welcome, so the content never goes missing otherwise. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    translate: 0 1.5rem;
+    transition:
+      opacity 450ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      translate 450ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  }
+  [data-reveal][data-shown] {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* For children already on screen when the page opens: the same slide, in CSS
+   alone, so they never wait for scripts on a slow connection. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter] {
+    animation: enter 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 50ms);
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
 }
