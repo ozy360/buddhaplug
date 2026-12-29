@@ -15,7 +15,7 @@ import { Container, PillLink } from "./section";
  */
 export function Hero({ product, pick, settings }: { product?: Product; pick?: Product; settings: Settings }) {
   return (
-    <section data-under-bar className="relative isolate -mt-[var(--header-space)] overflow-hidden bg-foreground text-white">
+    <section data-under-bar className="relative isolate -mt-[var(--header-space)] overflow-hidden bg-foreground text-background">
       <div className="absolute inset-0 -z-10">
         <HeroMedia product={product} />
       </div>
@@ -32,7 +32,7 @@ export function Hero({ product, pick, settings }: { product?: Product; pick?: Pr
           <Logo mark name={settings.name} className="mb-4 h-16 invert sm:hidden" priority />
           {product ? <ProductCopy product={product} settings={settings} /> : <DefaultCopy />}
           <div className="pt-3">
-            <PillLink href={product ? `/p/${product.slug}` : "/shop"} className="bg-card text-foreground hover:bg-card/85">
+            <PillLink href={product ? `/p/${product.slug}` : "/shop"} className="bg-card text-foreground">
               {product ? "See it" : "Shop now"}
             </PillLink>
           </div>
@@ -88,7 +88,7 @@ function DefaultCopy() {
   return (
     <>
       <h1 className={TITLE}>Phones and laptops, new and <span className="whitespace-nowrap">pre-owned.</span></h1>
-      <p className="text-white/85 sm:text-lg">Order on WhatsApp. Pay when you collect.</p>
+      <p className="text-background/85 sm:text-lg">Order on WhatsApp. Pay when you collect.</p>
     </>
   );
 }
@@ -98,8 +98,8 @@ function ProductCopy({ product: p, settings }: { product: Product; settings: Set
   return (
     <>
       <h1 className={TITLE}>{p.name}</h1>
-      <p className="text-white/85">
-        <span className="font-medium text-white tabular-nums">
+      <p className="text-background/85">
+        <span className="font-medium text-background tabular-nums">
           {p.options.length > 1 ? "From " : ""}
           {formatMoney(lowestPrice(p), settings.currency)}
         </span>

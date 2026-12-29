@@ -1,4 +1,4 @@
-import type { Hours, Product, Settings } from "./types";
+import type { Hours, Product, Settings, SwapTarget } from "./types";
 
 export function formatMoney(amount: number, currency: Settings["currency"]) {
   return new Intl.NumberFormat(currency.locale, {
@@ -65,7 +65,29 @@ export function formatBytes(bytes: number) {
   return `${i === 0 ? Math.ceil(n) : Number(n.toFixed(n < 10 ? 2 : n < 100 ? 1 : 0))} ${units[i]}`;
 }
 
-/** Just enough of each product, by id, to picture it in the cart. */
+/** Just enough of each product, by id, to picture it in the cart and the swap estimate. */
 export function cartThumbs(products: Product[]) {
   return Object.fromEntries(products.map(({ id, name, brand, category, colours, media }) => [id, { name, brand, category, colours, media: media.slice(0, 1) }]));
+}
+
+/** Can this be swapped for? Phones and laptops in stock. */
+export const canSwapFor = (p: Pick<Product, "category" | "stock">) => (p.category === "phones" || p.category === "laptops") && p.stock > 0;
+
+export const swapTargetId = (productId: string, option: number) => `${productId}:${option}`;
+
+/** The swap page, set to a side, with the thing to swap for (a SwapTarget id) already chosen if given. */
+export const swapHref = (mode: "swap" | "sell" = "swap", want?: string) => {
+  const q = new URLSearchParams({ ...(mode === "sell" && { mode }), ...(want && { want }) }).toString();
+  return q ? `/swap?${q}` : "/swap";
+};
+
+export function swapTargets(products: Product[]): SwapTarget[] {
+  return products.filter(canSwapFor).flatMap((p) =>
+    (p.options.length ? p.options : [{ label: "", add: 0 }]).map((o, i) => ({
+      id: swapTargetId(p.id, i),
+      productId: p.id,
+      name: [p.name, o.label].filter(Boolean).join(" "),
+      price: p.price + o.add,
+    })),
+  );
 }

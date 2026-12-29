@@ -4,7 +4,8 @@
  * customer wants before replying. Nothing is sent until the customer taps send.
  */
 import { formatMoney } from "./format";
-import type { Product, Settings } from "./types";
+import { CONDITIONS, EXTRAS, storageSizes, type Trade } from "./trade-in";
+import type { Product, Settings, SwapTarget } from "./types";
 
 export function waLink(number: string, text?: string) {
   const base = `https://wa.me/${number.replace(/\D/g, "")}`;
@@ -54,12 +55,27 @@ export function orderMessage(items: LineItem[], settings: Settings) {
   ].join("\n\n");
 }
 
-export function sellMessage(settings: Settings) {
-  return `Hi ${settings.name}, I'd like to sell my device for cash.\n\nDevice:\nStorage:\nCondition:\n\n(I'll send a few photos.)`;
-}
-
 export function swapMessage(settings: Settings, towards?: string) {
   return `Hi ${settings.name}, I'd like to swap my device${towards ? ` towards the ${towards}` : ""}.\n\nMy device:\nStorage:\nCondition:\n\n(I'll send a few photos.)`;
+}
+
+/** From the estimate panel: the device, and what the site worked out for it. */
+export function estimateMessage(settings: Settings, trade: Trade, cash: number, target?: SwapTarget) {
+  const money = (n: number) => formatMoney(n, settings.currency);
+  const difference = target ? target.price - cash : 0;
+  const result = !cash
+    ? "Site estimate: needs a look"
+    : !target
+      ? `Site estimate: about ${money(cash)}`
+      : difference >= 0
+        ? `Site estimate: I add about ${money(difference)}`
+        : `Site estimate: you pay me about ${money(-difference)}`;
+  return [
+    `Hi ${settings.name}, I'd like to ${target ? "swap my device" : "sell my device for cash"}.`,
+    [`My device: ${trade.model}`, `Storage: ${storageSizes(trade.model)[trade.storage]}`, `Condition: ${CONDITIONS[trade.condition].label}`, ...trade.extras.map((i) => `• ${EXTRAS[i].label}`)].join("\n"),
+    [target && `I want: ${target.name}, ${money(target.price)}`, result].filter(Boolean).join("\n"),
+    "(I'll send a few photos.)",
+  ].join("\n\n");
 }
 
 export function repairMessage(settings: Settings, issue = "") {

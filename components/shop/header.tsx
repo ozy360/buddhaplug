@@ -15,7 +15,7 @@ import { WhatsAppButton } from "./whatsapp-button";
 
 export const NAV = [
   { href: "/shop", label: "Shop" },
-  { href: "/#sell-swap", label: "Sell & Swap" },
+  { href: "/swap", label: "Sell & Swap" },
   { href: "/#repairs", label: "Repairs" },
   { href: "/#visit", label: "Visit us" },
   { href: "/#faq", label: "FAQ" },
@@ -57,14 +57,15 @@ export function Header() {
   const pendingSection = useRef<string | null>(null);
 
   return (
-    // Across the top: logo, links, then search and cart on the right. Slides away on the way down the
+    // Across the top: logo, links, then search and cart on the right. Below 1440px (phones, tablets,
+    // small laptops) a menu button opens the links from the side. Slides away on the way down the
     // page and back on the way up, or when a keyboard reaches it. See-through with
     // white text over the home page photo, white once scrolled (.top-bar in globals.css).
     // The sticky wrapper takes no height; pages reserve room with --header-space.
     <header className="sticky top-0 z-40 h-0">
       <div data-top={atTop ? "" : undefined} className={cn("top-bar border-b bg-background text-foreground transition-[translate,color,background-color,border-color] duration-300 ease-out has-focus-visible:translate-y-0", hidden && "-translate-y-full")}>
         <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center px-4 lg:px-6">
-          <div className="-ml-2.5 flex items-center sm:mr-2 lg:hidden">
+          <div className="-ml-2.5 flex items-center sm:mr-2 min-[1440px]:hidden">
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Open menu">
@@ -100,7 +101,7 @@ export function Header() {
                         }
                         setMenuOpen(false);
                       }}
-                      className="flex h-14 shrink-0 items-center border-b text-lg font-title tracking-[-0.01em] decoration-2 underline-offset-8 hover:underline aria-[current=page]:underline"
+                      className="flex h-14 shrink-0 items-center border-b text-lg font-title tracking-[-0.01em] hover:font-medium aria-[current=page]:font-medium"
                     >
                       {item.label}
                     </NavLink>
@@ -119,12 +120,14 @@ export function Header() {
             <Wordmark />
           </Link>
 
-          <nav aria-label="Main" className="ml-6 hidden h-6 items-center gap-6 border-l-2 border-foreground/60 pl-6 lg:flex xl:ml-8 xl:gap-8 xl:pl-8">
+          <nav aria-label="Main" className="ml-12 hidden items-center gap-8 min-[1440px]:flex">
             {NAV.map((item) => (
               <NavLink
                 key={item.href}
                 href={item.href}
-                className="decoration-1 underline-offset-8 hover:underline aria-[current=page]:underline"
+                data-label={item.label}
+                // The hidden copy keeps room for the bold label, so the links don't shift on hover or from page to page.
+                className="inline-grid after:invisible after:h-0 after:overflow-hidden after:font-medium after:content-[attr(data-label)] hover:font-medium aria-[current=page]:font-medium"
               >
                 {item.label}
               </NavLink>
@@ -152,7 +155,7 @@ export function Header() {
               type="button"
               onClick={() => bag.setOpen(true)}
               aria-label={`Cart, ${bag.count} item${bag.count === 1 ? "" : "s"}`}
-              className="flex h-11 items-center rounded-md bg-primary px-4 font-medium text-primary-foreground tabular-nums transition-colors hover:bg-primary/85"
+              className="flex h-11 items-center press rounded-md bg-primary px-4 font-medium text-primary-foreground tabular-nums"
             >
               Cart [{bag.count}]
             </button>

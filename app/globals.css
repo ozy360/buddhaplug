@@ -6,8 +6,8 @@
 
 /*
   Buddha Plug design tokens.
-  Black on a white page, with light grey (--muted) for product tiles, cards and form boxes and a
-  darker step (--accent) for tags and hovers. The dashboard flips it: white cards on grey. Red appears only on errors and delete buttons.
+  Obsidian black on a white page, with a light grey (--muted) for product tiles, cards and form
+  boxes and a darker step (--accent) for hovers. Red appears only on errors and delete buttons.
   One font, Inter Tight, a sans-serif with the ₦ sign, kept small: normal text is 14px (form boxes 16px on phones, or iPhones zoom in). The logo is a picture and keeps its own lettering.
   Sizes come from Tailwind's own steps only (text-xs to text-6xl, spacing 1 to 24): no one-off values.
   Weight and grey show what matters first: price and answers strong, names plain, labels quiet.
@@ -59,30 +59,30 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #111111;
+  --foreground: #0b0f14;
   --card: #ffffff;
-  --card-foreground: #111111;
+  --card-foreground: #0b0f14;
   --popover: #ffffff;
-  --popover-foreground: #111111;
-  --primary: #111111;
+  --popover-foreground: #0b0f14;
+  --primary: #0b0f14;
   --primary-foreground: #ffffff;
   --secondary: #f4f4f4;
-  --secondary-foreground: #111111;
+  --secondary-foreground: #0b0f14;
   /* Product tiles, cards, form boxes. */
   --muted: #f4f4f4;
   --muted-foreground: #5e5e5e;
   --accent: #e8e8e8;
-  --accent-foreground: #111111;
-  --brand: #111111; /* labels that need noticing: low stock, sold out */
+  --accent-foreground: #0b0f14;
+  --brand: #0b0f14; /* labels that need noticing: low stock, sold out */
   --brand-foreground: #ffffff;
-  --destructive: #c4231a;
+  --destructive: #b51f17;
   /* Status dots only (components/status-dot.tsx). */
   --status-on: #16a34a;
   --status-off: #dc2626;
   --status-paused: #d97706;
   --border: #e2e2e2;
   --input: #878787;
-  --ring: #111111;
+  --ring: #0b0f14;
   /* Keeps a pale photo from melting into the page. */
   --shadow-edge: inset 0 0 0 1px rgb(0 0 0 / 0.06);
   --radius: 0.375rem;
@@ -144,12 +144,29 @@
 }
 
 @layer utilities {
+  /* Every button: grows a touch under the mouse, dips when pressed. Colours stay as they are.
+     The hover part is for a real mouse only, so a tap never leaves a button stuck. */
+  .press {
+    transition: scale 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @media (hover: hover) {
+      .press:hover,
+      .group:hover .press {
+        scale: 1.03;
+      }
+    }
+    .press:active,
+    .group:active .press {
+      scale: 0.97;
+    }
+  }
   /* Swaps the colours for everything inside a black block, such as the footer. */
   .on-dark {
-    --background: #000000;
+    --background: #0b0f14;
     --foreground: #ffffff;
     --primary: #ffffff;
-    --primary-foreground: #111111;
+    --primary-foreground: #0b0f14;
     --muted-foreground: #a6a6a6;
     --border: rgb(255 255 255 / 0.2);
     --ring: #ffffff;
@@ -163,7 +180,7 @@
   body:has([data-under-bar]:not([style*="display: none"], [style*="display: none"] *)) .top-bar[data-top] {
     --foreground: #ffffff;
     --primary: #ffffff;
-    --primary-foreground: #111111;
+    --primary-foreground: #0b0f14;
     --muted: rgb(255 255 255 / 0.15);
     --ring: #ffffff;
     background: transparent;
@@ -178,6 +195,53 @@
     background-image: radial-gradient(currentColor 1px, transparent 1.2px);
     background-size: 12px 12px;
   }
+  /* Range input: only the handle, in a box tall enough to grab. The line is drawn behind it (estimate.tsx). */
+  .slider {
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    cursor: pointer;
+    appearance: none;
+    outline: none;
+    background: transparent;
+  }
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 2px solid var(--foreground);
+    border-radius: 9999px;
+    background: var(--background);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+    cursor: grab;
+  }
+  .slider::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 2px solid var(--foreground);
+    border-radius: 9999px;
+    background: var(--background);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+    cursor: grab;
+  }
+  .slider:active::-webkit-slider-thumb {
+    background: var(--foreground);
+    cursor: grabbing;
+  }
+  .slider:active::-moz-range-thumb {
+    background: var(--foreground);
+    cursor: grabbing;
+  }
+  .slider:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .slider:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
   .no-scrollbar {
     scrollbar-width: none;
   }

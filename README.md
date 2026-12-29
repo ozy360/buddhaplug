@@ -30,7 +30,7 @@ Without `MONGODB_URI` the shop runs read-only on the starter catalogue (`lib/see
 
 | Where | What |
 | --- | --- |
-| `app/(shop)/` | Public pages: the one-page home (sell & swap, repairs, visit, FAQ are sections), the shop, and product pages (`/p/[slug]`, shown in a slide-up panel when opened from the site) |
+| `app/(shop)/` | Public pages: the one-page home (repairs, visit and FAQ are sections), the shop, the swap estimate (`/swap`), and product pages (`/p/[slug]`, shown in a slide-up panel when opened from the site) |
 | `app/(shop)/returns`, `privacy`, `terms` | Policy pages. Change the words there, and the date in `components/shop/policy.tsx` |
 | `app/dashboard/` | Admin dashboard: overview, products, settings |
 | `app/actions/admin.ts` | Server Actions for the dashboard. Each one checks the session itself |
@@ -45,9 +45,10 @@ Without `MONGODB_URI` the shop runs read-only on the starter catalogue (`lib/see
 
 - **Phones first.** Tap targets are at least 44px.
 - **Compare from the card.** Condition, grade, battery health, storage, price and stock are on every product card (Baymard: hiding these forces shoppers to open every product).
-- **Buy from the card.** The round white plus button on each photo adds the product straight away, or opens it when there's a size or colour to choose.
+- **Buy from the card.** The plus button on each photo adds the product straight away, or opens it when there's a size or colour to choose.
 - **Costs up front.** Delivery prices, warranty and "pay when you collect" sit beside the price, not in the footer.
-- **No forms for customers.** Sell, swap, repair and questions open WhatsApp with the message already written. The bag only asks how you want it delivered.
+- **No forms for customers.** Repair and questions open WhatsApp with the message already written; delivery is agreed in the chat.
+- **Sell and swap estimate.** The swap page (`/swap`, `components/shop/estimate.tsx`) gives a rough figure and sends it to WhatsApp. "Swap yours for this" on a product goes there with that product chosen. The device values and storage sizes, condition and extras are in `lib/trade-in.ts`: update them when prices move.
 - **Filters in the URL.** Category, price, condition, brand, stock, sort and search can be shared, with a live result count. Sold-out items sink to the bottom rather than disappearing.
 - **Calm motion.** No carousels that move on their own. Card videos are muted, don't load until they're needed, and "reduce motion" is respected.
 - **Accessibility.** Text contrast meets WCAG AA. Every control has a visible focus ring and a label, and there's a skip link.
@@ -56,7 +57,7 @@ Without `MONGODB_URI` the shop runs read-only on the starter catalogue (`lib/see
 
 The layout rules follow *Refactoring UI* (Adam Wathan, Steve Schoger); `docs/design-prompt.md` holds them as a prompt to reuse on other sites.
 
-Black on a white page, with light grey product tiles, cards and form boxes; red only on errors and delete buttons. The home page opens on a full photo with one product on it, and every page ends on a black question block (`.on-dark` swaps the colours inside it) and a pale footer. The look follows intl.nothing.tech: a see-through bar over a full photo (white once scrolled, hidden on the way down, logo first on the left, then the links), light headings, small-cornered buttons, underlined captions under pictures (`Caption` in `section.tsx`), 8px gaps, four products placed unevenly (`featured-products.tsx`), a pale footer under a black block. Colours are set once at the top of `app/globals.css`; buttons in `components/ui/button.tsx`; section headings, labels, links and the product `GRID` in `components/shop/section.tsx`. The one font is Inter Tight, a small sans-serif (the logo is a picture with its own lettering), set in `app/fonts/index.ts`; a replacement must include the ₦ sign, which many lack.
+Obsidian black (`#0b0f14`) on a white page, with light grey product tiles, cards and form boxes; red only on errors and delete buttons. The home page opens on a full photo with one product on it, and every page ends on a black question block (`.on-dark` swaps the colours inside it) and a pale footer. The look follows intl.nothing.tech: a see-through bar over a full photo (white once scrolled, hidden on the way down, logo first on the left, then the links), light headings, small-cornered buttons, underlined captions under pictures (`Caption` in `section.tsx`), 8px gaps, four products placed unevenly (`featured-products.tsx`), a pale footer under a black block. Colours are set once at the top of `app/globals.css`; buttons in `components/ui/button.tsx`; section headings, labels, links and the product `GRID` in `components/shop/section.tsx`. The one font is Inter Tight, a small sans-serif (the logo is a picture with its own lettering), set in `app/fonts/index.ts`; a replacement must include the ₦ sign, which many lack.
 
 ## Sharing and Google
 

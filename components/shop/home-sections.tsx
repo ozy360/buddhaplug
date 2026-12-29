@@ -10,39 +10,38 @@ import { Chevron, Container, SECTION, SectionHeading } from "@/components/shop/s
 import { WhatsAppButton } from "@/components/shop/whatsapp-button";
 import { FaqList } from "./faq-list";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, swapHref } from "@/lib/format";
 import { REPAIR_PHOTO, SELL_PHOTO, SWAP_PHOTO, VISIT_PHOTO } from "@/lib/stock-photos";
 import type { Settings } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { questionMessage, repairMessage, sellMessage, swapMessage, waLink } from "@/lib/whatsapp";
+import { questionMessage, repairMessage, waLink } from "@/lib/whatsapp";
 
 /* ---------------------------------------------------------------- Banners */
 
-/** Two photos side by side, title and button inside. The whole photo is the link. */
-export function BannerSection({ settings }: { settings: Settings }) {
+/** Two photos side by side, title and button inside. The whole photo goes to the swap page, set to that side. */
+export function BannerSection() {
   return (
     <section id="sell-swap" className={cn(SECTION, "px-2")}>
       <h2 className="sr-only">Sell or swap</h2>
       <ul className="mx-auto grid max-w-[1904px] gap-2 md:grid-cols-2">
-        <Banner href={waLink(settings.whatsapp, sellMessage(settings))} src={SELL_PHOTO} title="Sell it for cash" action="Get a price" />
-        <Banner href={waLink(settings.whatsapp, swapMessage(settings))} src={SWAP_PHOTO.src} title="Swap it up" action="Pay the difference" />
+        <Banner mode="sell" src={SELL_PHOTO} title="Sell it for cash" action="Get an estimate" />
+        <Banner mode="swap" src={SWAP_PHOTO.src} title="Swap it up" action="Estimate the difference" />
       </ul>
     </section>
   );
 }
 
-function Banner({ href, src, title, action }: { href: string; src: string; title: string; action: string }) {
+function Banner({ mode, src, title, action }: { mode: "sell" | "swap"; src: string; title: string; action: string }) {
   return (
     <li data-reveal>
-      <Link href={href} target="_blank" rel="noopener noreferrer" className="group relative isolate flex h-104 flex-col justify-end overflow-hidden rounded-lg bg-foreground p-4 text-white sm:h-[min(75svh,44rem)] sm:p-6">
+      <Link href={swapHref(mode)} className="group relative isolate flex h-104 flex-col justify-end overflow-hidden rounded-lg bg-foreground p-4 text-background sm:h-[min(75svh,44rem)] sm:p-6">
         <Image src={src} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="-z-10 object-cover saturate-[.7] transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
         <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
         <h3 className="text-2xl font-title tracking-[-0.01em] sm:text-3xl">{title}</h3>
-        <span className={cn(buttonVariants(), "mt-4 self-start bg-card text-foreground group-hover:bg-card/85")}>
+        <span className={cn(buttonVariants(), "mt-4 self-start bg-card text-foreground")}>
           {action}
           <Chevron />
         </span>
-        <span className="sr-only"> (opens WhatsApp)</span>
       </Link>
     </li>
   );
@@ -66,11 +65,11 @@ export function RepairsSection({ settings }: { settings: Settings }) {
   return (
     <Container id="repairs" className={SECTION}>
       <div data-reveal className="grid gap-2 lg:grid-cols-2">
-        <div className="relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-lg bg-muted p-4 text-white sm:aspect-[2/1] sm:p-6 lg:aspect-auto lg:min-h-[32rem]">
+        <div className="relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-lg bg-muted p-4 text-background sm:aspect-[2/1] sm:p-6 lg:aspect-auto lg:min-h-[32rem]">
           <Image src={REPAIR_PHOTO.src} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="-z-10 object-cover object-[60%_40%]" />
           <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
           <h2 className="text-2xl sm:text-3xl">What&apos;s broken?</h2>
-          <p className="mt-1.5 text-pretty text-white/90">Tap the problem. You get a price {settings.repairQuoteTime}.</p>
+          <p className="mt-1.5 text-pretty text-background/90">Tap the problem. You get a price {settings.repairQuoteTime}.</p>
         </div>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
           {FAULTS.map(([fault, Icon]) => (
@@ -101,7 +100,7 @@ export function VisitSection({ settings }: { settings: Settings }) {
     // One photo filling the screen: are you open, where are you, take me there.
     // The negative scroll margin lets the menu link land with the photo at the very top, under the bar.
     <section id="visit" className={cn(SECTION, "-scroll-mt-[var(--header-space)]")}>
-      <div className="relative isolate overflow-hidden bg-foreground text-white">
+      <div className="relative isolate overflow-hidden bg-foreground text-background">
         <Image src={VISIT_PHOTO} alt="" fill sizes="(max-aspect-ratio: 4/3) 134vh, 100vw" className="-z-10 object-cover object-[22%_50%] saturate-[.6] sm:object-center" />
         <span aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.75),rgb(0_0_0/0.1)_40%,rgb(0_0_0/0.15)_55%,rgb(0_0_0/0.85))]" />
         <Container className="flex min-h-svh flex-col justify-between gap-16 pt-24 pb-6 sm:pt-28 sm:pb-10">
@@ -114,12 +113,12 @@ export function VisitSection({ settings }: { settings: Settings }) {
               {street && (
                 <address className="not-italic">
                   {street}
-                  {area.length > 0 && <span className="block text-white/80">{area.join(", ")}</span>}
+                  {area.length > 0 && <span className="block text-background/80">{area.join(", ")}</span>}
                 </address>
               )}
             </div>
             {settings.mapsLink && (
-              <Button asChild className="bg-card text-foreground hover:bg-card/85 max-sm:self-start">
+              <Button asChild className="bg-card text-foreground max-sm:self-start">
                 <a href={settings.mapsLink} target="_blank" rel="noopener noreferrer">
                   Get directions
                   <Chevron />
@@ -154,7 +153,7 @@ export function FaqSection({ settings }: { settings: Settings }) {
     ],
     [
       "How does swapping work?",
-      "Message us your device on WhatsApp for a price, then bring it in. We check it over and take its value off whatever you want from the shop. You pay the difference, or if yours is worth more, we pay you.",
+      "Message us your device on WhatsApp for a price, then bring it in with a photo ID, signed out of iCloud or Google. We check it over and take its value off whatever you want from the shop. You pay the difference, or if yours is worth more, we pay you.",
     ],
   ];
 

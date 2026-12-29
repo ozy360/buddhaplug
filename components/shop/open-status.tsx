@@ -49,7 +49,7 @@ export function OpenHeadline({ className }: { className?: string }) {
             {state}
             <StatusDot tone={status.open ? "on" : "off"} className="size-2.5" />
           </span>
-          {detail && <span className="block text-white/85">{detail}</span>}
+          {detail && <span className="block text-background/85">{detail}</span>}
         </>
       )}
     </p>

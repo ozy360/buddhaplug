@@ -4,14 +4,17 @@ import { Check, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { StatusDot } from "@/components/status-dot";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatMoney, stockLabel } from "@/lib/format";
+import { canSwapFor, formatMoney, stockLabel, swapHref, swapTargetId } from "@/lib/format";
 import { categoryLabel, type Product } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { productMessage, swapMessage, waLink } from "@/lib/whatsapp";
 import { Gallery } from "./gallery";
 import { useBag, useSettings } from "./providers";
 import { WhatsAppButton } from "./whatsapp-button";
+
+const SWAP = "inline-flex min-h-11 items-center font-medium underline underline-offset-4 hover:no-underline";
 
 const noop = () => () => {};
 
@@ -75,8 +78,14 @@ export function ProductView({ product: p, children, panel = false }: { product: 
               </Link>
             </p>
           )}
-          <h1 className="text-xl leading-snug sm:text-2xl">{p.name}</h1>
-          {/* The price, and across from it: can I have it, and is it new? Green means yes, red means sold out. */}
+          {/* The badge stays level with the first line when a long name wraps. */}
+          <div className="flex items-start gap-2.5">
+            <h1 className="min-w-0 text-xl leading-snug sm:text-2xl sm:leading-snug">{p.name}</h1>
+            <Badge variant="secondary" className="mt-0.5 h-6 shrink-0 px-2.5 text-xs font-medium sm:mt-1">
+              {p.condition === "new" ? "New" : "Pre-owned"}
+            </Badge>
+          </div>
+          {/* The price, and across from it: can I have it? Green means yes, red means sold out. */}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
             <p className="text-3xl leading-none font-bold tracking-[-0.01em] tabular-nums sm:text-4xl sm:leading-none" aria-live="polite">
               {money(price)}
@@ -84,7 +93,6 @@ export function ProductView({ product: p, children, panel = false }: { product: 
             <p className="flex items-center gap-2 text-sm whitespace-nowrap">
               <StatusDot tone={soldOut ? "off" : "on"} />
               {stockLabel(p.stock)}
-              <span className="text-muted-foreground">{p.condition === "new" ? "New" : "Pre-owned"}</span>
             </p>
           </div>
           {p.blurb && <p className="mt-4 max-w-[55ch] leading-relaxed text-pretty text-muted-foreground">{p.blurb}</p>}
@@ -168,13 +176,17 @@ export function ProductView({ product: p, children, panel = false }: { product: 
               </Button>
             </div>
           )}
-          {(p.category === "phones" || p.category === "laptops") && (
-            <Button asChild size="lg" variant="secondary" className="h-13 max-sm:px-4 sm:w-full">
-              <a href={waLink(settings.whatsapp, swapMessage(settings, p.name))} target="_blank" rel="noopener noreferrer">
+          {(p.category === "phones" || p.category === "laptops") &&
+            (canSwapFor(p) ? (
+              <Link className={SWAP} href={swapHref("swap", swapTargetId(p.id, optionIdx))}>
+                Swap yours for this
+              </Link>
+            ) : (
+              <a className={SWAP} href={waLink(settings.whatsapp, swapMessage(settings, p.name))} target="_blank" rel="noopener noreferrer">
                 Swap yours for this
                 <span className="sr-only"> (opens WhatsApp)</span>
               </a>
-            </Button>
+            )
           )}
         </div>
 

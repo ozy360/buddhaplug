@@ -298,22 +298,13 @@ export function Catalogue({ products, currency }: { products: Product[]; currenc
       )}
 
       {results.length ? (
-        <>
-          <div className={cn(GRID, "mt-4 sm:mt-6")}>
-            {results.map((p, i) => (
-              <div key={p.id}>
-                <ProductCard product={p} currency={currency} priority={i < 4} sizes="(min-width: 768px) 25vw, (min-width: 640px) 50vw, 100vw" />
-              </div>
-            ))}
-          </div>
-          <div className="mt-12 flex flex-col items-start gap-5 rounded-lg bg-muted px-5 py-8 sm:mt-20 sm:flex-row sm:items-center sm:justify-between sm:px-10">
-            <div>
-              <h2 className="text-xl sm:text-2xl">Can&apos;t find it?</h2>
-              <p className="mt-1 text-foreground/75">Tell us what you&apos;re after. We can usually get it.</p>
+        <div className={cn(GRID, "mt-4 sm:mt-6")}>
+          {results.map((p, i) => (
+            <div key={p.id}>
+              <ProductCard product={p} currency={currency} priority={i < 4} sizes="(min-width: 768px) 25vw, (min-width: 640px) 50vw, 100vw" />
             </div>
-            <WhatsAppButton message={`Hi ${settings.name}, do you have ${query.trim() || "something I couldn't find on the site"}?`}>Ask us</WhatsAppButton>
-          </div>
-        </>
+          ))}
+        </div>
       ) : (
         <div className="mt-4 flex flex-col items-center gap-4 rounded-lg bg-muted px-6 py-20 sm:mt-6 text-center">
           <h2 className="text-2xl">Not on the shelf yet</h2>

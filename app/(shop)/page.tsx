@@ -47,7 +47,7 @@ export default async function HomePage() {
 
         {latest.length > 0 && <FeaturedProducts products={latest} currency={settings.currency} all={all} />}
 
-        <BannerSection settings={settings} />
+        <BannerSection />
         <RepairsSection settings={settings} />
         <VisitSection settings={settings} />
         <FaqSection settings={settings} />

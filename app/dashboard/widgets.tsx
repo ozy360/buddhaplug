@@ -31,7 +31,7 @@ export function StockStepper({ id, stock: initial, name }: { id: string; stock: 
       </button>
       {/* Filled: sold out. Outlined: one or two left. */}
       <span
-        className={cn("grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-sm font-medium tabular-nums", stock <= 0 ? "bg-brand text-white" : stock <= 2 && "border border-foreground")}
+        className={cn("grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-sm font-medium tabular-nums", stock <= 0 ? "bg-brand text-brand-foreground" : stock <= 2 && "border border-foreground")}
         aria-live="polite"
         aria-label={`${name} stock`}
       >

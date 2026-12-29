@@ -104,3 +104,6 @@ export type Settings = {
   /** Product id shown in the home page hero; empty shows the default photo (public/hero-iphone-18-pro.jpg). */
   heroProduct: string;
 };
+
+/** Something in stock a device can be swapped for; one per storage size, with its own price. */
+export type SwapTarget = { id: string; productId: string; name: string; price: number };

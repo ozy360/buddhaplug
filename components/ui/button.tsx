@@ -6,16 +6,16 @@ import { Slot } from "radix-ui"
 // Small-cornered buttons . Default height is 44px so every tap target meets the
 // recommended minimum on touch screens.
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent text-sm font-medium whitespace-nowrap press outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/85",
-        brand: "bg-brand text-brand-foreground hover:bg-brand/90",
-        outline: "border-primary bg-transparent hover:bg-primary hover:text-background",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
-        ghost: "hover:bg-muted",
-        destructive: "bg-destructive/10 text-destructive hover:bg-destructive/20",
+        default: "bg-primary text-primary-foreground",
+        brand: "bg-brand text-brand-foreground",
+        outline: "border-primary bg-transparent",
+        secondary: "bg-secondary text-secondary-foreground",
+        ghost: "",
+        destructive: "bg-destructive/10 text-destructive",
         link: "text-foreground underline underline-offset-4 hover:no-underline",
       },
       size: {

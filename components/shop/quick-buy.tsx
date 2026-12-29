@@ -6,7 +6,7 @@ import type { Product } from "@/lib/types";
 import { useBag } from "./providers";
 
 const SQUARE =
-  "pointer-events-auto absolute right-2 bottom-2 grid size-9 place-items-center rounded-md bg-card text-foreground transition-colors hover:bg-primary hover:text-background after:absolute after:-inset-2 sm:size-10"; // the tap area is larger than the square
+  "pointer-events-auto absolute right-2 bottom-2 grid size-9 place-items-center rounded-md bg-card press text-foreground after:absolute after:-inset-2 sm:size-10"; // the tap area is larger than the square
 
 /**
  * The white plus button in the corner of a product photo. Nothing to choose: straight into the cart.
